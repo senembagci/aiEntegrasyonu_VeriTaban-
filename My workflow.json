@@ -1,0 +1,161 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5047b21b-60e3-4b89-a0f1-13f29a592578",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "fileSelector": "C:\\Users\\user\\.n8n-files\\AI_Satis_Verileri.xlsx",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "6f64b63b-aab3-4e9d-a8ba-5ce8a13226c2",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "97e70119-df86-415c-8984-8e55d8bf1c5b",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "table": {
+          "__rl": true,
+          "value": "salesdata",
+          "mode": "list",
+          "cachedResultName": "salesdata"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        624,
+        0
+      ],
+      "id": "1c004171-3760-4d38-b670-805dd186f1cc",
+      "name": "Insert rows in a table",
+      "credentials": {
+        "mySql": {
+          "id": "FgLKbKuZZizIv9B2",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3-flash-preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Sen uzman bir veri analistisin. Aşağıdaki satış verilerini incele. Bana hangi kategorinin daha başarılı olduğunu söyle ve satışları daha da artırmak için 2 madde{{ $('Extract from File').item.json.Date }}lik kısa bir strateji önerisi sun. Veriler: {{ $('Extract from File').item.json.ProductCategory }}{{ $('Extract from File').item.json.UnitsSold }}",
+              "role": "=user"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        736,
+        0
+      ],
+      "id": "bc5f32a7-85bb-47bc-9b45-d2a1639d1758",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Jd4jTkiQKYynqIWg",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Insert rows in a table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert rows in a table": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "45420f39-2bab-4710-a810-38dbc05e0974",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b72d12f4e4deffd4f0599d7f5223a563eb4e201abbc83eff9121e797c2b83ba2"
+  },
+  "id": "qY15IbtRaNtF8n6V",
+  "tags": []
+}
